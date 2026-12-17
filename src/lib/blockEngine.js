@@ -75,11 +75,10 @@ function classifyInscription(n, anchorMap) {
     return CATEGORY.GENESIS;
   }
   if (n === 0) return CATEGORY.GENESIS;
-  if (n <= 38) return CATEGORY.TEXT;
+  if (n <= 32) return CATEGORY.TEXT;
   if (n >= 8620 && n <= 9160) return CATEGORY.SMOKES;
-  if (n >= 10680) return CATEGORY.DOPEDOGES;
-  if (n >= 40 && n <= 10679) {
-    // Mix in sparse genesis/OG artifacts during the quiet midday range (#400..#680)
+  if (n >= 10695) return CATEGORY.DOPEDOGES;
+  if (n >= 33 && n <= 10694) {
     if (n >= 440 && n <= 670 && n % 3 === 0) return CATEGORY.GENESIS;
     return CATEGORY.PUNKS;
   }
