@@ -1,21 +1,30 @@
 import React, { useMemo, useState } from 'react';
 import { Search, ShieldCheck, ArrowRightLeft, ExternalLink, Loader2 } from 'lucide-react';
-import { computeHoldDuration, pad2, shortAddr } from '../lib/blockEngine';
+import { computeHoldDuration, pad2 } from '../lib/blockEngine';
 import { fetchInscriptionByNumber, getCdnImageUrl } from '../lib/inscriptionApi';
 
+const QUICK_PICKS = [
+  { n: 0, label: '#0 First Ever' },
+  { n: 3, label: '#3 “GM”' },
+  { n: 42, label: '#42 Dogepunk' },
+  { n: 8800, label: '#8,800 Smoke' },
+  { n: 10000, label: '#10,000 Mark' },
+  { n: 10999, label: '#10,999 Final' },
+];
+
 const GALLERY_FILTERS = [
-  { id: 'all', label: 'ALL 65' },
-  { id: 'held', label: '3Y+ HELD' },
-  { id: 'genesis', label: 'GENESIS' },
-  { id: 'dogecoin-punks', label: 'PUNKS' },
-  { id: 'dogesmokes', label: 'SMOKES' },
-  { id: 'dopedoges', label: 'DOPE DOGES' },
+  { id: 'all', label: 'All 65 Samples' },
+  { id: 'held', label: 'Never Sold' },
+  { id: 'genesis', label: 'First Words & #0' },
+  { id: 'dogecoin-punks', label: 'Punks' },
+  { id: 'dogesmokes', label: 'Smokes' },
+  { id: 'dopedoges', label: 'Dope Doges' },
 ];
 
 function formatTextMini(text, len) {
-  if (!text) return 'TXT';
+  if (!text) return 'Text';
   if (text.includes('\uFFFD')) return `[${len || 1}B]`;
-  return `"${text}"`;
+  return `“${text}”`;
 }
 
 export default function AtlasAndCertificate({
@@ -32,7 +41,7 @@ export default function AtlasAndCertificate({
   async function lookupNumber(numVal) {
     const parsed = Number.parseInt(String(numVal).replace(/[^0-9]/g, ''), 10);
     if (!Number.isInteger(parsed) || parsed < 0 || parsed > 10999) {
-      setError('Enter 0 – 10,999');
+      setError('Enter any number from 0 to 10,999');
       return;
     }
     setQueryNum(String(parsed));
@@ -42,7 +51,7 @@ export default function AtlasAndCertificate({
       const rec = await fetchInscriptionByNumber(parsed);
       setCertRecord(rec);
     } catch (e) {
-      setError(`Upstream error (${e.message})`);
+      setError(`Could not load right now (${e.message})`);
     } finally {
       setLoading(false);
     }
@@ -66,15 +75,15 @@ export default function AtlasAndCertificate({
   return (
     <section id="inspector" className="bg-[#07080B] py-10 lg:py-12">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
-        {/* Clean Gallery Header + Live Lookup */}
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-baseline gap-3">
-            <h2 className="font-display text-2xl font-bold text-[#F4F1EA] sm:text-3xl">
-              INSCRIPTION <span className="text-[#F5B942]">WALL</span>
+        {/* Plain Header + Search */}
+        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-extrabold text-[#F4F1EA] sm:text-3xl">
+              EXPLORE ALL <span className="text-[#F5B942]">11,000</span>
             </h2>
-            <span className="font-mono-tabular text-xs text-[#7F879B]">
-              LIVE LOOKUP #0–10,999
-            </span>
+            <p className="mt-1 text-sm text-[#9AA2B5]">
+              Pick any number from 0 to 10,999 to see the real artwork and whether it was ever sold.
+            </p>
           </div>
 
           <form
@@ -91,27 +100,45 @@ export default function AtlasAndCertificate({
                 inputMode="numeric"
                 value={queryNum}
                 onChange={(e) => setQueryNum(e.target.value)}
-                placeholder="#0–10999"
+                placeholder="Number 0 – 10,999"
                 className="w-full rounded-lg border border-[#1F2430] bg-[#0E1016] py-2 pr-3 pl-8 font-mono-tabular text-xs text-[#F4F1EA] placeholder-[#5A6275] focus:border-[#F5B942] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="rounded-lg bg-[#F5B942] px-3.5 py-2 font-mono-tabular text-[11px] font-bold text-[#07080B] transition-colors hover:bg-[#FFC95C] disabled:opacity-60"
+              className="rounded-lg bg-[#F5B942] px-3.5 py-2 text-xs font-bold text-[#07080B] transition-colors hover:bg-[#FFC95C] disabled:opacity-60"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'FETCH'}
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Look Up'}
             </button>
           </form>
         </div>
 
+        {/* Easy 1-click picks */}
+        <div className="mb-5 flex flex-wrap items-center gap-1.5">
+          {QUICK_PICKS.map((q) => (
+            <button
+              key={q.n}
+              type="button"
+              onClick={() => lookupNumber(q.n)}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                certRecord?.n === q.n
+                  ? 'border-[#F5B942]/70 bg-[#F5B942]/15 text-[#F5B942]'
+                  : 'border-[#1F2430] bg-[#0E1016] text-[#8C94A8] hover:text-[#F4F1EA]'
+              }`}
+            >
+              {q.label}
+            </button>
+          ))}
+        </div>
+
         {error && (
-          <div className="mb-4 rounded-lg border border-[#FF4D4F]/40 bg-[#FF4D4F]/10 px-3 py-2 font-mono-tabular text-xs text-[#FF9B9C]">
+          <div className="mb-4 rounded-lg border border-[#FF4D4F]/40 bg-[#FF4D4F]/10 px-3 py-2 text-xs text-[#FF9B9C]">
             {error}
           </div>
         )}
 
-        {/* Compact Museum Spotlight Strip for Active Looked-Up Inscription */}
+        {/* Clean Artwork Spotlight */}
         {certRecord && (
           <div className="mb-8 flex flex-col items-center gap-5 rounded-2xl border border-[#1F2430] bg-[#0E1016] p-4 sm:flex-row sm:p-5">
             <div className="relative flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#242B3B] bg-[#07080B] p-3">
@@ -120,12 +147,12 @@ export default function AtlasAndCertificate({
                   <div className="break-all text-2xl font-bold text-[#F4F1EA]">
                     {formatTextMini(certRecord.text, certRecord.len)}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#7F879B]">{certRecord.len}B UTF-8</div>
+                  <div className="mt-1 text-[10px] text-[#7F879B]">Early text</div>
                 </div>
               ) : (
                 <img
                   src={getCdnImageUrl(certRecord.id)}
-                  alt={`Doginal #${certRecord.n}`}
+                  alt={`Artwork #${certRecord.n}`}
                   className="pixelated h-full w-full object-contain"
                 />
               )}
@@ -134,22 +161,22 @@ export default function AtlasAndCertificate({
               </span>
             </div>
 
-            <div className="flex-1 min-w-0 w-full">
+            <div className="w-full min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h3 className="font-display text-xl font-bold text-[#F4F1EA] sm:text-2xl">
-                    #{certRecord.n.toLocaleString()}
+                    Artwork #{certRecord.n.toLocaleString()}
                     {certRecord.itemName ? ` · ${certRecord.itemName} #${certRecord.itemId}` : ''}
                   </h3>
                   {certRecord.held ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#2EE59D]/15 px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#2EE59D] border border-[#2EE59D]/40">
-                      <ShieldCheck className="h-3 w-3" />
-                      3Y+ MINTER HOLD
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#2EE59D]/40 bg-[#2EE59D]/15 px-3 py-0.5 text-xs font-semibold text-[#2EE59D]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Never sold — still with original creator
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#528BFF]/15 px-2.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#98BAFF] border border-[#528BFF]/35">
-                      <ArrowRightLeft className="h-3 w-3" />
-                      TRADED
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#528BFF]/35 bg-[#528BFF]/15 px-3 py-0.5 text-xs font-medium text-[#98BAFF]">
+                      <ArrowRightLeft className="h-3.5 w-3.5" />
+                      Owned by a collector (changed hands)
                     </span>
                   )}
                 </div>
@@ -158,36 +185,38 @@ export default function AtlasAndCertificate({
                   href={`https://doggy.market/inscription/${certRecord.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#7F879B] hover:text-[#F5B942]"
+                  className="inline-flex items-center gap-1 text-xs text-[#8C94A8] hover:text-[#F5B942]"
                 >
-                  <span>DOGGY.MARKET</span>
+                  <span>View on Doggy Market</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 font-mono-tabular">
-                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2">
-                  <div className="text-[9px] text-[#7F879B]">HOLD AGE</div>
-                  <div className="mt-0.5 text-sm font-bold text-[#2EE59D]">
-                    {certHold.years}Y {certHold.days}D {pad2(certHold.hours)}:{pad2(certHold.minutes)}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2.5">
+                  <div className="text-[10px] text-[#7F879B]">Time on Dogecoin</div>
+                  <div className="mt-0.5 font-mono-tabular text-sm font-bold text-[#2EE59D]">
+                    {certHold.years}y {certHold.days}d {pad2(certHold.hours)}:{pad2(certHold.minutes)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2">
-                  <div className="text-[9px] text-[#7F879B]">BLOCK</div>
-                  <div className="mt-0.5 text-sm font-bold text-[#F4F1EA]">
-                    {certRecord.blk?.toLocaleString() || '—'}
+                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2.5">
+                  <div className="text-[10px] text-[#7F879B]">Created on</div>
+                  <div className="mt-0.5 font-mono-tabular text-sm font-semibold text-[#F4F1EA]">
+                    {certRecord.ts ? certRecord.ts.slice(0, 10) : '2023-02-24'}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2">
-                  <div className="text-[9px] text-[#7F879B]">MINTER</div>
-                  <div className="mt-0.5 truncate text-xs font-medium text-[#F4F1EA]">
-                    {shortAddr(certRecord.minter)}
+                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2.5">
+                  <div className="text-[10px] text-[#7F879B]">Collection</div>
+                  <div className="mt-0.5 truncate text-sm font-semibold text-[#F4F1EA]">
+                    {certRecord.colName === 'Sub 100k'
+                      ? 'First Ever'
+                      : certRecord.colName || (certRecord.ct?.startsWith('text/') ? 'Early Words' : 'Original')}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2">
-                  <div className="text-[9px] text-[#7F879B]">OWNER</div>
-                  <div className={`mt-0.5 truncate text-xs font-medium ${certRecord.held ? 'text-[#2EE59D]' : 'text-[#F4F1EA]'}`}>
-                    {shortAddr(certRecord.owner)}
+                <div className="rounded-lg border border-[#1B202C] bg-[#080A0F] px-3 py-2.5">
+                  <div className="text-[10px] text-[#7F879B]">File size</div>
+                  <div className="mt-0.5 font-mono-tabular text-sm font-semibold text-[#F4F1EA]">
+                    {certRecord.len?.toLocaleString()} bytes
                   </div>
                 </div>
               </div>
@@ -195,7 +224,7 @@ export default function AtlasAndCertificate({
           </div>
         )}
 
-        {/* Filter Bar */}
+        {/* Gallery Filters */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {GALLERY_FILTERS.map((f) => (
@@ -203,18 +232,18 @@ export default function AtlasAndCertificate({
                 key={f.id}
                 type="button"
                 onClick={() => setGalleryFilter(f.id)}
-                className={`rounded-lg px-2.5 py-1 font-mono-tabular text-[10px] font-semibold tracking-wider transition-colors ${
+                className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                   galleryFilter === f.id
                     ? 'bg-[#F5B942] text-[#07080B]'
-                    : 'border border-[#1F2430] bg-[#0E1016] text-[#7F879B] hover:text-[#F4F1EA]'
+                    : 'border border-[#1F2430] bg-[#0E1016] text-[#8C94A8] hover:text-[#F4F1EA]'
                 }`}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <span className="font-mono-tabular text-[10px] text-[#7F879B]">
-            {filteredGallery.length} REAL ON-CHAIN SPECIMENS
+          <span className="text-xs text-[#7F879B]">
+            Showing {filteredGallery.length} real artworks · Green dot = never sold
           </span>
         </div>
 
@@ -236,7 +265,7 @@ export default function AtlasAndCertificate({
                 ) : (
                   <img
                     src={getCdnImageUrl(spec.id)}
-                    alt={`Doginal #${spec.n}`}
+                    alt={`Artwork #${spec.n}`}
                     className="pixelated h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -246,7 +275,7 @@ export default function AtlasAndCertificate({
                 </span>
                 {spec.held && (
                   <span
-                    title="3Y+ Minter Hold"
+                    title="Never sold since Feb 2023"
                     className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#2EE59D] shadow-[0_0_8px_#2EE59D]"
                   />
                 )}

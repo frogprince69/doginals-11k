@@ -77,22 +77,29 @@ export default function SeismicScrubber({
   }
 
   return (
-    <div className="select-none overflow-hidden rounded-lg border border-[#1B202C] bg-[#080A0F]">
-      <canvas
-        ref={canvasRef}
-        onPointerDown={(e) => {
-          draggingRef.current = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          seekFromPointer(e);
-        }}
-        onPointerMove={(e) => {
-          if (draggingRef.current) seekFromPointer(e);
-        }}
-        onPointerUp={() => {
-          draggingRef.current = false;
-        }}
-        className="block h-[44px] w-full cursor-ew-resize"
-      />
+    <div className="select-none">
+      <div className="overflow-hidden rounded-lg border border-[#1B202C] bg-[#080A0F]">
+        <canvas
+          ref={canvasRef}
+          onPointerDown={(e) => {
+            draggingRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            seekFromPointer(e);
+          }}
+          onPointerMove={(e) => {
+            if (draggingRef.current) seekFromPointer(e);
+          }}
+          onPointerUp={() => {
+            draggingRef.current = false;
+          }}
+          className="block h-[42px] w-full cursor-ew-resize"
+        />
+      </div>
+      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#7F879B]">
+        <span>Start: Feb 24, 7:45 AM</span>
+        <span className="hidden sm:inline">Drag timeline to scrub the 20-hour night (taller bars = bigger rush)</span>
+        <span>End: Feb 25, 4:09 AM</span>
+      </div>
     </div>
   );
 }

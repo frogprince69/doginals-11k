@@ -86,9 +86,9 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[#1F2430] bg-[#06070A] py-5">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-2 px-4 font-mono-tabular text-[10px] text-[#6B7387] sm:flex-row sm:items-center sm:px-6">
-          <span>FIRST 11K · BLK 4,609,723 → 4,610,872</span>
-          <span>LIVE ON-CHAIN DATA · DOGGY MARKET</span>
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-2 px-4 text-xs text-[#6B7387] sm:flex-row sm:items-center sm:px-6">
+          <span>The First 11,000 Doginals · Saved on Dogecoin Feb 24–25, 2023</span>
+          <span>Live artwork & ownership verified via Doggy Market</span>
         </div>
       </footer>
 

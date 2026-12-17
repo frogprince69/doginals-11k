@@ -1,26 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { CHRONICLE_EVENTS, MACRO_CURVE_POINTS } from '../data/chronicleTimeline';
-import { pad2, shortAddr } from '../lib/blockEngine';
+import { pad2 } from '../lib/blockEngine';
 import { getCdnImageUrl } from '../lib/inscriptionApi';
 import WorldPulseMap from './WorldPulseMap';
 
 const FILTERS = [
-  { id: 'all', label: 'ALL' },
-  { id: 'milestone', label: 'HOLD' },
-  { id: 'onchain', label: 'DOGINALS' },
-  { id: 'geopolitics', label: 'WORLD' },
+  { id: 'all', label: 'Everything' },
+  { id: 'milestone', label: 'Hold Milestones' },
+  { id: 'onchain', label: 'Dogecoin Art' },
+  { id: 'geopolitics', label: 'World Events' },
 ];
 
 function formatTextMini(text, len) {
-  if (!text) return 'TXT';
+  if (!text) return 'Text';
   if (text.includes('\uFFFD')) return `[${len || 1}B]`;
-  return `"${text}"`;
+  return `“${text}”`;
 }
 
 function MacroArcSvg({ activeDay }) {
   const width = 360;
-  const height = 96;
+  const height = 94;
   const padX = 12;
   const padTop = 12;
   const padBot = 20;
@@ -60,10 +60,10 @@ function MacroArcSvg({ activeDay }) {
       </defs>
 
       {[
-        { day: 0, label: '23' },
-        { day: 365, label: 'YR1' },
-        { day: 731, label: 'YR2' },
-        { day: 1096, label: 'YR3' },
+        { day: 0, label: '2023' },
+        { day: 365, label: 'Year 1' },
+        { day: 731, label: 'Year 2' },
+        { day: 1096, label: 'Year 3' },
       ].map((m) => (
         <g key={m.label}>
           <line
@@ -101,39 +101,37 @@ function CardVisualPlate({ ev, timeline, onInspect }) {
       .map((num) => timeline.anchorMap.get(num))
       .filter(Boolean);
     return (
-      <div className="mt-4 flex items-center gap-2.5">
-        <div className="grid flex-1 grid-cols-5 gap-2">
-          {specs.map((spec) => {
-            const isText = spec.ct?.startsWith('text/');
-            return (
-              <button
-                key={spec.n}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onInspect(spec.n);
-                }}
-                className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-[#1F2430] bg-[#080A0F] p-1 transition-all hover:scale-105 hover:border-[#F5B942]"
-              >
-                {isText ? (
-                  <span className="font-mono-tabular text-xs font-bold text-[#F4F1EA]">
-                    {formatTextMini(spec.text, spec.len)}
-                  </span>
-                ) : (
-                  <img
-                    src={getCdnImageUrl(spec.id)}
-                    alt={`Doginal #${spec.n}`}
-                    className="pixelated h-full w-full object-contain"
-                    loading="lazy"
-                  />
-                )}
-                <span className="absolute right-0.5 bottom-0.5 rounded bg-[#07080B]/85 px-1 font-mono-tabular text-[8px] text-[#F5B942]">
-                  #{spec.n}
+      <div className="mt-4 grid grid-cols-5 gap-2">
+        {specs.map((spec) => {
+          const isText = spec.ct?.startsWith('text/');
+          return (
+            <button
+              key={spec.n}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onInspect(spec.n);
+              }}
+              className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-[#1F2430] bg-[#080A0F] p-1 transition-all hover:scale-105 hover:border-[#F5B942]"
+            >
+              {isText ? (
+                <span className="font-mono-tabular text-xs font-bold text-[#F4F1EA]">
+                  {formatTextMini(spec.text, spec.len)}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              ) : (
+                <img
+                  src={getCdnImageUrl(spec.id)}
+                  alt={`Artwork #${spec.n}`}
+                  className="pixelated h-full w-full object-contain"
+                  loading="lazy"
+                />
+              )}
+              <span className="absolute right-0.5 bottom-0.5 rounded bg-[#07080B]/85 px-1 font-mono-tabular text-[8px] text-[#F5B942]">
+                #{spec.n}
+              </span>
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -152,9 +150,7 @@ function CardVisualPlate({ ev, timeline, onInspect }) {
           <div className="font-display text-2xl font-bold" style={{ color: accent }}>
             {ev.metricValue}
           </div>
-          <div className="font-mono-tabular text-[10px] tracking-wider text-[#7F879B]">
-            {ev.metricLabel}
-          </div>
+          <div className="text-[11px] text-[#8C94A8]">{ev.metricLabel}</div>
         </div>
         <svg viewBox={`0 0 ${w} ${h}`} className="h-12 w-44 shrink-0 overflow-visible">
           <path d={path} fill="none" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -179,9 +175,7 @@ function CardVisualPlate({ ev, timeline, onInspect }) {
           <div className="font-display text-2xl font-bold" style={{ color: accent }}>
             {ev.metricValue}
           </div>
-          <div className="font-mono-tabular text-[10px] tracking-wider text-[#7F879B]">
-            {ev.metricLabel}
-          </div>
+          <div className="text-[11px] text-[#8C94A8]">{ev.metricLabel}</div>
         </div>
         <div className="flex h-11 items-end gap-1.5">
           {ev.bars.map((val, idx) => (
@@ -210,9 +204,7 @@ function CardVisualPlate({ ev, timeline, onInspect }) {
           <div className="font-display text-2xl font-bold text-[#2EE59D]">
             {ev.metricValue}
           </div>
-          <div className="font-mono-tabular text-[10px] tracking-wider text-[#90B7AA]">
-            {ev.metricLabel}
-          </div>
+          <div className="text-[11px] text-[#90B7AA]">{ev.metricLabel}</div>
           <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#152924]">
             <div
               className="h-full rounded-full bg-[#2EE59D]"
@@ -234,7 +226,7 @@ function CardVisualPlate({ ev, timeline, onInspect }) {
               >
                 <img
                   src={getCdnImageUrl(spec.id)}
-                  alt={`Doginal #${spec.n}`}
+                  alt={`Artwork #${spec.n}`}
                   className="pixelated h-full w-full object-contain"
                   loading="lazy"
                 />
@@ -293,33 +285,51 @@ export default function HoldGeopoliticsScroll({
 
   return (
     <section id="scroll" className="relative border-b border-[#1F2430] bg-[#07080B]">
-      {/* Minimal Scale Transition Bar */}
+      {/* Visual Scale Divider: 20 Hours to Create -> 3+ Years Held */}
       <div className="border-b border-[#1F2430] bg-[#0A0C11]">
-        <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="font-display text-2xl font-bold text-[#F4F1EA] sm:text-3xl">
-              3-YEAR <span className="text-[#F5B942]">HOLD</span> × WORLD
-            </h2>
-            <span className="font-mono-tabular text-xs text-[#7F879B]">
-              20H MINT (0.06%) → {hold.totalDays.toLocaleString()}D HELD
-            </span>
+        <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-[#F4F1EA] sm:text-3xl">
+                THEN <span className="text-[#F5B942]">3 YEARS</span> PASSED.
+              </h2>
+              <p className="mt-1 text-sm text-[#9AA2B5]">
+                Scroll down to see every global shock these artworks outlasted without moving.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    filter === f.id
+                      ? 'bg-[#F5B942] text-[#07080B]'
+                      : 'border border-[#1F2430] bg-[#0E1016] text-[#8C94A8] hover:text-[#F4F1EA]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`rounded-lg px-3 py-1.5 font-mono-tabular text-[10px] font-semibold tracking-wider transition-colors ${
-                  filter === f.id
-                    ? 'bg-[#F5B942] text-[#07080B]'
-                    : 'border border-[#1F2430] bg-[#0E1016] text-[#7F879B] hover:text-[#F4F1EA]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          {/* Instant 1-Second Visual Comparison Ruler */}
+          <div className="mt-5 rounded-xl border border-[#1B202C] bg-[#0E1016] p-3">
+            <div className="mb-1.5 flex items-center justify-between text-[11px]">
+              <span className="font-semibold text-[#F5B942]">
+                20 hours to create all 11,000
+              </span>
+              <span className="text-[#9AA2B5]">
+                {hold.totalDays.toLocaleString()} days held since ({hold.years}+ years)
+              </span>
+            </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#161B26]">
+              <div className="h-full w-[5px] bg-[#F5B942] shadow-[0_0_10px_#F5B942]" />
+              <div className="h-full flex-1 bg-gradient-to-r from-[#F5B942]/30 via-[#528BFF]/35 to-[#2EE59D]/60" />
+            </div>
           </div>
         </div>
       </div>
@@ -327,42 +337,44 @@ export default function HoldGeopoliticsScroll({
       {/* Twin-Pane Visual Scrollytelling */}
       <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:py-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* LEFT 5 COLS: Sticky Visual Telemetry Stage (World Map + Macro Arc + #0 Sentinel) */}
+          {/* LEFT 5 COLS: Sticky Visual Stage */}
           <aside className="lg:sticky lg:top-20 lg:col-span-5">
             <div className="flex flex-col gap-3.5 rounded-2xl border border-[#1F2430] bg-[#0E1016] p-4">
-              {/* Day + Blocks Big Display */}
+              {/* Plain Date & Day Counter */}
               <div className="flex items-end justify-between gap-2 px-1">
                 <div>
-                  <div className="font-mono-tabular text-[10px] tracking-[0.16em] text-[#7F879B]">
+                  <div className="text-xs font-medium text-[#8C94A8]">
                     {activeEvent.displayDate}
                   </div>
                   <div className="font-display text-3xl font-extrabold text-[#F4F1EA] sm:text-4xl">
-                    DAY {activeEvent.day.toLocaleString()}
+                    {activeEvent.day === 0
+                      ? 'Day One'
+                      : `Day ${activeEvent.day.toLocaleString()}`}
                   </div>
                 </div>
-                <div className="text-right font-mono-tabular">
-                  <div className="text-[10px] text-[#7F879B]">BLOCKS ABOVE #0</div>
-                  <div className="text-base font-bold text-[#F5B942]">
-                    +{activeEvent.blocksBuried.toLocaleString()}
+                <div className="text-right">
+                  <div className="text-[11px] text-[#8C94A8]">Dogecoin price</div>
+                  <div className="font-mono-tabular text-lg font-bold text-[#F5B942]">
+                    {activeEvent.dogePrice}
                   </div>
                 </div>
               </div>
 
-              {/* LIVE PULSING WORLD GEOPOLITICS MAP */}
+              {/* Pulsing World Map */}
               <WorldPulseMap activeEvent={activeEvent} allEvents={CHRONICLE_EVENTS} />
 
-              {/* DOGE Macro Arc */}
+              {/* Dogecoin Price History */}
               <div className="rounded-xl border border-[#1B202C] bg-[#080A0F] px-3 pt-2.5 pb-1">
-                <div className="mb-1 flex items-center justify-between font-mono-tabular text-[10px]">
-                  <span className="text-[#7F879B]">DOGE ARC</span>
-                  <span className="text-[#F4F1EA]">
-                    DOGE <strong className="text-[#F5B942]">{activeEvent.dogePrice}</strong> · BTC {activeEvent.btcPrice}
+                <div className="mb-1 flex items-center justify-between text-[11px]">
+                  <span className="text-[#8C94A8]">Dogecoin price (2023–2026)</span>
+                  <span className="font-mono-tabular text-[#D7DBE6]">
+                    Bitcoin {activeEvent.btcPrice}
                   </span>
                 </div>
                 <MacroArcSvg activeDay={activeEvent.day} />
               </div>
 
-              {/* Compact Unmoved Sentinel #0 + Live Hold Clock */}
+              {/* Plain-English Unmoved Proof Card */}
               {genesisSpec && (
                 <button
                   type="button"
@@ -371,28 +383,30 @@ export default function HoldGeopoliticsScroll({
                 >
                   <img
                     src={getCdnImageUrl(genesisSpec.id)}
-                    alt="Doginal #0"
+                    alt="First Artwork #0"
                     className="pixelated h-12 w-12 shrink-0 rounded-lg border border-[#F5B942]/40 bg-[#07080B] object-contain p-1"
                   />
-                  <div className="min-w-0 flex-1 font-mono-tabular">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#F4F1EA]">#0 UNMOVED</span>
-                      <span className="inline-flex items-center gap-0.5 rounded bg-[#2EE59D]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#2EE59D]">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#F4F1EA]">
+                        Artwork #0 — Never sold
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 rounded bg-[#2EE59D]/15 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#2EE59D]">
                         <ShieldCheck className="h-2.5 w-2.5" />
-                        {hold.years}Y {hold.days}D {pad2(hold.hours)}:{pad2(hold.minutes)}:{pad2(hold.seconds)}
+                        {hold.years}y {hold.days}d {pad2(hold.hours)}:{pad2(hold.minutes)}:{pad2(hold.seconds)}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate text-[10px] text-[#7F879B]">
-                      {shortAddr(genesisSpec.owner)} · 0 TRANSFERS
+                    <div className="mt-0.5 text-[11px] text-[#8C94A8]">
+                      Still in its original creator’s wallet since Feb 24, 2023
                     </div>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[#7F879B] group-hover:text-[#F5B942]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#7F879B] group-hover:text-[#F5B942]" />
                 </button>
               )}
             </div>
           </aside>
 
-          {/* RIGHT 7 COLS: Visual Scroll Plates — Minimal Words, Pure Signal */}
+          {/* RIGHT 7 COLS: Clean Visual Scroll Cards */}
           <div className="relative lg:col-span-7">
             <div className="absolute top-3 bottom-3 left-3 w-px bg-gradient-to-b from-[#F5B942] via-[#1F2430] to-[#2EE59D]" />
 
@@ -436,18 +450,18 @@ export default function HoldGeopoliticsScroll({
                           : 'border-[#191D28] bg-[#0B0D13]'
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[10px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div className="flex items-center gap-2">
                           <span
-                            className="rounded px-1.5 py-0.5 font-bold"
+                            className="rounded px-2 py-0.5 font-mono-tabular text-[10px] font-bold"
                             style={{ backgroundColor: `${dotColor}22`, color: dotColor }}
                           >
                             {ev.era}
                           </span>
-                          <span className="text-[#7F879B]">{ev.displayDate}</span>
+                          <span className="text-[#8C94A8]">{ev.displayDate}</span>
                         </div>
-                        <span className="text-[#7F879B]">
-                          DAY <strong className="text-[#F4F1EA]">{ev.day}</strong> · DOGE{' '}
+                        <span className="font-mono-tabular text-[11px] text-[#8C94A8]">
+                          Day <strong className="text-[#F4F1EA]">{ev.day}</strong> · DOGE{' '}
                           <strong className="text-[#F5B942]">{ev.dogePrice}</strong>
                         </span>
                       </div>
@@ -456,7 +470,7 @@ export default function HoldGeopoliticsScroll({
                         {ev.title}
                       </h3>
 
-                      <p className="mt-1 text-xs text-[#949CB0]">{ev.caption}</p>
+                      <p className="mt-1 text-xs text-[#9AA2B5]">{ev.caption}</p>
 
                       <CardVisualPlate
                         ev={ev}
